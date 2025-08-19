@@ -10,7 +10,7 @@ public class NoteTimeGanerator : MonoBehaviour
     private string songName;
 
     private Queue<float>[] noteTimes;
-    private float notesSpeed; // ノーツの速度（ノーツの生成に必要）
+    public Queue<float>[] NoteTimes => noteTimes;
 
     [SerializeField] private GameObject noteObj;
 
@@ -55,14 +55,7 @@ public class NoteTimeGanerator : MonoBehaviour
 
             if (lane >= 0 && lane < noteTimes.Length)
             {
-                //float notePos;
-                float z = time * notesSpeed;
                 noteTimes[lane].Enqueue(time);
-
-                //if (lane == 4) notePos = 1.5f;
-                //else notePos = lane;
-
-                //GameObject instantiatedNote = Instantiate(noteObj, new Vector3(notePos - 1.5f, 0.55f, z), Quaternion.identity);
             }
             else
             {
