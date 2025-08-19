@@ -20,20 +20,20 @@ public class Result : MonoBehaviour
         scoreCapture = FindObjectOfType<ScoreCapture>(); 
         if (scoreCapture != null)
         {
-            float currentScore = GManager.score;
+            float currentScore = GManager.instance.score;
             float highScore = scoreCapture.GetHighScore();
         }
     }
 
     private void OnEnable()
     {
-        scoreText.text = GManager.score.ToString();
-        perfectText.text = GManager.perfect.ToString();
-        greatText.text = GManager.great.ToString();
-        badText.text = GManager.bad.ToString();
-        missText.text = GManager.miss.ToString();
+        scoreText.text = GManager.instance.score.ToString();
+        perfectText.text = GManager.instance.perfect.ToString();
+        greatText.text = GManager.instance.great.ToString();
+        badText.text = GManager.instance.bad.ToString();
+        missText.text = GManager.instance.miss.ToString();
 
-        float currentScore = GManager.score;
+        float currentScore = GManager.instance.score;
 
         if (scoreCapture != null)
         {
@@ -48,14 +48,14 @@ public class Result : MonoBehaviour
 
     public void Title()
     {
-        GManager.perfect = 0;
-        GManager.great = 0;
-        GManager.bad = 0;
-        GManager.miss = 0;
-        GManager.maxScore = 0;
-        GManager.ratioScore = 0;
-        GManager.score = 0;
-        GManager.combo = 0;
+        GManager.instance.perfect = 0;
+        GManager.instance.great = 0;
+        GManager.instance.bad = 0;
+        GManager.instance.miss = 0;
+        GManager.instance.maxScore = 0;
+        GManager.instance.ratioScore = 0;
+        GManager.instance.score = 0;
+        GManager.instance.combo = 0;
         SceneManager.LoadScene(movescene);
     }
 }

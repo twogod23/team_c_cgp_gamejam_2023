@@ -46,7 +46,7 @@ public class Notesmanager : MonoBehaviour
         Data1 inputJson = JsonUtility.FromJson<Data1>(inputString);
 
         noteNum = inputJson.notes.Length;
-        GManager.maxScore = noteNum * 5;//new
+        GManager.instance.maxScore = noteNum * 5;//new
 
 
 

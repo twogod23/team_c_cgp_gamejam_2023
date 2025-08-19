@@ -4,24 +4,24 @@ using UnityEngine;
 
 public class GManager : MonoBehaviour
 {
-    public static GManager instance = null;
+    public static GManager instance;
 
-    public static float maxScore = 0;//new!!
-    public static float ratioScore = 0;//new!!
+    public float maxScore = 0;//new!!
+    public float ratioScore = 0;//new!!
 
-    public static int songID = 0;
-    public static float noteSpeed = 8.0f;
+    public int songID = 0;
+    public float noteSpeed = 8.0f;
 
-    public static bool Start = true;
-    public static float StartTime = 0f;
+    public bool Start = true;
+    public float StartTime = 0f;
 
-    public static int combo = 0;
-    public static int score = 0;
+    public int combo = 0;
+    public int score = 0;
 
-    public static int perfect = 0;
-    public static int great = 0;
-    public static int bad = 0;
-    public static int miss = 0;
+    public int perfect = 0;
+    public int great = 0;
+    public int bad = 0;
+    public int miss = 0;
     public void Awake()
     {
         if (instance == null)

@@ -10,7 +10,7 @@ public class MoveNotes : MonoBehaviour
 
     void Start()
     {
-        NoteSpeed = GManager.noteSpeed;
+        NoteSpeed = GManager.instance.noteSpeed;
     }
     void Update()
     {

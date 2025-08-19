@@ -6,7 +6,7 @@ public class ScoreCapture : MonoBehaviour
 {
     public void HighScoreCapture()
     {
-        float currentScore = GManager.score;
+        float currentScore = GManager.instance.score;
         float highScore = PlayerPrefs.GetFloat("HighScore", 0f);
 
         if(currentScore > highScore)

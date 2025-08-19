@@ -16,7 +16,7 @@ public class DisplayScore : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        gameScore = GManager.score;
+        gameScore = GManager.instance.score;
         scoreText.text = "スコア  " + gameScore;
     }
 }

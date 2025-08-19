@@ -23,7 +23,7 @@ public class CharacterControler : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        if (GManager.combo > 3)
+        if (GManager.instance.combo > 3)
         {
             CharacterImage.sprite = CharacterComboImage;
         }
@@ -36,15 +36,15 @@ public class CharacterControler : MonoBehaviour
             CharacterImage.sprite = CharacterNormalImage;
         }
 
-        if (GManager.combo > 0)
+        if (GManager.instance.combo > 0)
         {
             counter = 0;
         }
 
-        if (GManager.miss > miss)
+        if (GManager.instance.miss > miss)
         {
             counter++;
-            miss = GManager.miss;
+            miss = GManager.instance.miss;
         }
     }
 }

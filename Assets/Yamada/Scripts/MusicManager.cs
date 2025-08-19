@@ -10,7 +10,7 @@ public class MusicManager : MonoBehaviour
     bool played;
     void Start()
     {
-        GManager.Start = false;
+        GManager.instance.Start = false;
         songName = "kiminojuusei_mixed";
         audio = GetComponent<AudioSource>();
         //Music = (AudioClip)Resources.Load("Musics/" + songName);
@@ -22,8 +22,8 @@ public class MusicManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Return)&&!played)
         {
-            GManager.Start = true;
-            GManager.StartTime = Time.time;
+            GManager.instance.Start = true;
+            GManager.instance.StartTime = Time.time;
             played = true;
             audio.PlayOneShot(Music);
         }

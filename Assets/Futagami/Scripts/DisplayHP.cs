@@ -16,7 +16,7 @@ public class DisplayHP : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        gameCombo = GManager.combo;
+        gameCombo = GManager.instance.combo;
         hpText.text = "Combo  " + gameCombo;
     }
 }

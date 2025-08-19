@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class MenuSystem : MonoBehaviour
 {
-    public static MenuSystem instance = null;
+    public static MenuSystem instance;
     public string songName;
     public string difficulty;
     public string sceneName;
