@@ -2,60 +2,58 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[ExecuteAlways]
 public class LaneGenerator : MonoBehaviour
 {
     [SerializeField] private Camera mainCamera;
-    [SerializeField, Range(45.01f, 90f)] private float cameraAngle;
-    [SerializeField, Range(0.01f, 90f)] private float cameraFov;
-    [SerializeField] private float cameraHeight;
-    
-    [Header("Lane Settings")]
-    [SerializeField] private GameObject[] laneObjects = new GameObject[4]; // 4つのレーンオブジェクト
-    [SerializeField] private float laneWidth = 1f; // レーンの幅
-    private float length;
-    public float Length => length;
 
-    private void OnValidate()
-    {
-        SetCamera();
-        SetLane();
-    }
+    [SerializeField] private SpriteRenderer[] laneSprites = new SpriteRenderer[4]; // 4つのレーンオブジェクト
+    [SerializeField] private SpriteRenderer judgeLineSprite; // 判定ラインオブジェクト
 
-    private void Start()
+    [SerializeField] private LaneSetting ls; // レーン設定のScriptableObject
+
+    private void Update()
     {
-        SetCamera();
-        SetLane();
+        if (ls != null)
+        {
+            SetCamera();
+            SetLane();
+        }
     }
 
     private void SetCamera()
     {
-        mainCamera.transform.rotation = Quaternion.Euler(cameraAngle, 0, 0);
-        mainCamera.fieldOfView = cameraFov;
+        mainCamera.transform.rotation = Quaternion.Euler(ls.cameraAngle, 0, 0);
+        mainCamera.fieldOfView = ls.cameraFov;
     }
 
     private void SetLane()
     {
-        // カメラの設定に基づいてレーンの長さを計算
-        float cameraAngleRad = cameraAngle * Mathf.Deg2Rad;
-        float cameraFovRad = cameraFov * Mathf.Deg2Rad;
+        LaneCalculationResult result = LaneCalculationUtility.CalculateLane(ls);
 
         // カメラの高さから、カメラの視線が地面と交わる点までの距離
-        float nearZ = cameraHeight / Mathf.Tan(cameraAngleRad + cameraFovRad / 2);
-        float farZ  = cameraHeight / Mathf.Tan(cameraAngleRad - cameraFovRad / 2);
+        float nearZ = result.nearZ;
+        float farZ = result.farZ;
 
-        length = Mathf.Abs(farZ - nearZ);
-        
+        float length = Mathf.Abs(farZ - nearZ);
+
         // 各レーンオブジェクトの長さとポジションを設定
-        for (int i = 0; i < laneObjects.Length; i++)
+        for (int i = 0; i < laneSprites.Length; i++)
         {
-            if (laneObjects[i] != null)
+            if (laneSprites[i] != null)
             {
                 // X軸方向に均等配置
-                float laneXPosition = (i - 1.5f) * laneWidth; // 4レーンを中央に配置
+                float laneXPosition = (i - 1.5f) * ls.laneWidth; // このマジックナンバーはレーンの数に基づく
 
-                laneObjects[i].transform.position = new Vector3(laneXPosition, -cameraHeight, length / 2 + nearZ);
-                laneObjects[i].transform.localScale = new Vector3(laneWidth, 0.1f, length);
+                laneSprites[i].transform.position = new Vector3(laneXPosition, -ls.cameraHeight, length / 2 + nearZ);
+                laneSprites[i].size = new Vector2(ls.laneWidth, length);
             }
+        }
+
+        if (judgeLineSprite != null)
+        {
+            judgeLineSprite.transform.position = new Vector3(0, -ls.cameraHeight, ls.judgeLinePosition + nearZ);
+            judgeLineSprite.size = new Vector2(ls.laneWidth * 4f, ls.judgeLineWidth);
         }
     }
 }
