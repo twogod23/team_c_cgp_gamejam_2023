@@ -2,7 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class NoteManager : MonoBehaviour
+/// <summary>
+/// ノーツが叩かれるタイミングを計算し、Queueに代入するクラス
+/// </summary>
+public class NoteTimeGanerator : MonoBehaviour
 {
     private string songName;
 
@@ -47,19 +50,19 @@ public class NoteManager : MonoBehaviour
             float interval = 60 / (inputJson.BPM * (float)inputJson.notes[i].LPB);
             float beatSec = interval * (float)inputJson.notes[i].LPB;
             float time = (beatSec * inputJson.notes[i].num / (float)inputJson.notes[i].LPB) + inputJson.offset * 0.01f;
-            
+
             int lane = inputJson.notes[i].block;
 
             if (lane >= 0 && lane < noteTimes.Length)
             {
-                float notePos;
+                //float notePos;
                 float z = time * notesSpeed;
                 noteTimes[lane].Enqueue(time);
 
-                if (lane == 4) notePos = 1.5f;
-                else notePos = lane;
+                //if (lane == 4) notePos = 1.5f;
+                //else notePos = lane;
 
-                GameObject instantiatedNote = Instantiate(noteObj, new Vector3(notePos - 1.5f, 0.55f, z), Quaternion.identity);
+                //GameObject instantiatedNote = Instantiate(noteObj, new Vector3(notePos - 1.5f, 0.55f, z), Quaternion.identity);
             }
             else
             {
