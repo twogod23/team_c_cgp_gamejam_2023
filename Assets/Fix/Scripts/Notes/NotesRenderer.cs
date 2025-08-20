@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class NotesSpawner : MonoBehaviour
+public class NotesRenderer : MonoBehaviour
 {
     [SerializeField] private int laneIndex;
     [SerializeField] private LaneSetting ls;
@@ -49,25 +49,25 @@ public class NotesSpawner : MonoBehaviour
         noteMesh.uv = uvs;
         noteMesh.RecalculateNormals();
     }
-    
+
     // テスト用：複数のノーツを作成
     private void CreateTestNotes()
     {
         noteMatrices.Clear();
-        
+
         // 5つのノーツを異なる位置に配置
         for (int i = 0; i < 5; i++)
         {
             Vector3 position = new Vector3(0, 0, i * 2); // Z軸に沿って配置
             Quaternion rotation = Quaternion.identity;    // 回転なし
             Vector3 scale = Vector3.one;                  // スケール1倍
-            
+
             // Matrix4x4.TRS = Translation(位置) + Rotation(回転) + Scale(スケール)
             Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, scale);
             noteMatrices.Add(matrix);
         }
     }
-    
+
     private void RenderNotes()
     {
         if (noteMatrices.Count > 0)
