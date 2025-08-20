@@ -5,26 +5,24 @@ using UnityEngine;
 /// <summary>
 /// ノーツが叩かれるタイミングを計算し、Queueに代入するクラス
 /// </summary>
-public class NoteTimeGanerator : MonoBehaviour
+public class NoteTimeGenerator : MonoBehaviour
 {
-    private string songName;
+    private string songName = "kiminojuusei-easy";
 
-    private Queue<float>[] noteTimes;
-    public Queue<float>[] NoteTimes => noteTimes;
-
-    [SerializeField] private GameObject noteObj;
+    private Queue<double>[] noteTimes;
+    public Queue<double>[] NoteTimes => noteTimes;
 
     private void Start()
     {
-        int arraySize = 4; // レーンの数
+        int arraySize = 5; // レーンの数
 
         // 配列を初期化
-        noteTimes = new Queue<float>[arraySize];
+        noteTimes = new Queue<double>[arraySize];
 
         // それぞれの要素のQueueを初期化
         for (int i = 0; i < arraySize; i++)
         {
-            noteTimes[i] = new Queue<float>();
+            noteTimes[i] = new Queue<double>();
         }
 
         Load();
@@ -42,18 +40,19 @@ public class NoteTimeGanerator : MonoBehaviour
         string inputString = textAsset.text;
         Data1 inputJson = JsonUtility.FromJson<Data1>(inputString);
 
+        // 全ノーツ数を取得
         int totalNotes = inputJson.notes.Length;
 
         for (int i = 0; i < totalNotes; i++)
         {
             // ノーツのタイミングを計算
-            float interval = 60 / (inputJson.BPM * (float)inputJson.notes[i].LPB);
-            float beatSec = interval * (float)inputJson.notes[i].LPB;
-            float time = (beatSec * inputJson.notes[i].num / (float)inputJson.notes[i].LPB) + inputJson.offset * 0.01f;
+            double interval = 60 / (inputJson.BPM * inputJson.notes[i].LPB);
+            double beatSec = interval * inputJson.notes[i].LPB;
+            double time = (beatSec * inputJson.notes[i].num / inputJson.notes[i].LPB) + inputJson.offset * 0.01f;
 
             int lane = inputJson.notes[i].block;
 
-            if (lane >= 0 && lane < noteTimes.Length)
+            if (lane >= 0 && lane <= noteTimes.Length)
             {
                 noteTimes[lane].Enqueue(time);
             }
