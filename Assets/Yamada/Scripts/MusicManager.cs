@@ -4,15 +4,14 @@ using UnityEngine;
 
 public class MusicManager : MonoBehaviour
 {
-    AudioSource audio;
+    AudioSource audioSource;
     [SerializeField] private AudioClip Music;
-    string songName;
     bool played;
     void Start()
     {
         GManager.instance.Start = false;
-        songName = "kiminojuusei_mixed";
-        audio = GetComponent<AudioSource>();
+        Music = (AudioClip)Resources.Load("Musics/kiminojuusei_mixed");
+        audioSource = GetComponent<AudioSource>();
         //Music = (AudioClip)Resources.Load("Musics/" + songName);
         played = false;
     }
@@ -25,7 +24,7 @@ public class MusicManager : MonoBehaviour
             GManager.instance.Start = true;
             GManager.instance.StartTime = Time.time;
             played = true;
-            audio.PlayOneShot(Music);
+            audioSource.PlayOneShot(Music);
         }
     }
 }

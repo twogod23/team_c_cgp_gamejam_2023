@@ -12,14 +12,14 @@ public class Judge : MonoBehaviour
     [SerializeField] TextMeshProUGUI scoreText;
     [SerializeField] GameObject finish;//new
 
-    AudioSource audio;
+    AudioSource audioSource;
     [SerializeField] AudioClip hitSound;
 
     float endTime = 0;//new
 
     void Start()
     {
-        audio = GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
         endTime = notesmanager.NotesTime[notesmanager.NotesTime.Count-1];//new
     }
     void Update()
@@ -118,7 +118,7 @@ public class Judge : MonoBehaviour
     }
     void Judgement(float timeLag,int numOffset)
     {
-        audio.PlayOneShot(hitSound);
+        audioSource.PlayOneShot(hitSound);
         if (timeLag <= 0.05)//本来ノーツをたたくべき時間と実際にノーツをたたいた時間の誤差が0.1秒以下だったら
         {
             Debug.Log("Perfect");
