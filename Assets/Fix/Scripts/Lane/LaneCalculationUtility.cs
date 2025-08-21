@@ -19,7 +19,7 @@ public static class LaneCalculationUtility
     /// <summary>
     /// レーンの位置とスケールを計算する
     /// </summary>
-    public static LaneCalculationResult CalculateLane(LaneSetting ls)
+    public static LaneCalculationResult CalculateLane(VisualSetting ls)
     {
         // カメラの設定に基づいてレーンの長さを計算
         float cameraAngleRad = ls.cameraAngle * Mathf.Deg2Rad;

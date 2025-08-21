@@ -16,5 +16,8 @@ MonoBehaviour:
   cameraFov: 75
   cameraHeight: 2
   laneWidth: 1
-  judgeLinePosition: 0.5
-  judgeLineWidth: 0.1
+  judgeLineLength: 0.5
+  judgeLineHeight: 0.1
+  laneMaterial: {fileID: 2100000, guid: ee0294a78d1d8924ba6227292114a7dc, type: 2}
+  judgeLineMaterial: {fileID: 2100000, guid: 12ab53268d6f66341b2e36315c23dc2a, type: 2}
+  noteMaterial: {fileID: 2100000, guid: 9b4a429865758c74f84c98d45042d6ee, type: 2}

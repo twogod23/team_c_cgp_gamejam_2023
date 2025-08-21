@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
@@ -9,20 +10,20 @@ public class NoteTimeGenerator : MonoBehaviour
 {
     private string songName = "kiminojuusei-easy";
 
-    private Queue<double>[] noteTimes;
-    public Queue<double>[] NoteTimes => noteTimes;
+    private Queue<float>[] noteTimes;
+    public Queue<float>[] NoteTimes => noteTimes;
 
     private void Start()
     {
-        int arraySize = 5; // レーンの数
+        int arraySize = 4; // レーンの数
 
         // 配列を初期化
-        noteTimes = new Queue<double>[arraySize];
+        noteTimes = new Queue<float>[arraySize];
 
         // それぞれの要素のQueueを初期化
         for (int i = 0; i < arraySize; i++)
         {
-            noteTimes[i] = new Queue<double>();
+            noteTimes[i] = new Queue<float>();
         }
 
         Load();
@@ -46,19 +47,19 @@ public class NoteTimeGenerator : MonoBehaviour
         for (int i = 0; i < totalNotes; i++)
         {
             // ノーツのタイミングを計算
-            double interval = 60 / (inputJson.BPM * inputJson.notes[i].LPB);
-            double beatSec = interval * inputJson.notes[i].LPB;
-            double time = (beatSec * inputJson.notes[i].num / inputJson.notes[i].LPB) + inputJson.offset * 0.01f;
+            float beatSec = 60f / inputJson.BPM;
+            // ノーツのタイミングを計算（拍数 × 1拍の長さ + オフセット）
+            float time = inputJson.notes[i].num / inputJson.notes[i].LPB * beatSec;
 
             int lane = inputJson.notes[i].block;
 
-            if (lane >= 0 && lane <= noteTimes.Length)
+            if (lane >= 0 && lane < noteTimes.Length)
             {
                 noteTimes[lane].Enqueue(time);
             }
             else
             {
-                Debug.LogWarning($"ノート番号{i}のlane値が不正です: {lane}");
+                Debug.LogWarning($"ノート番号{i}のlane値が想定されていません: {lane}");
             }
         }
     }
