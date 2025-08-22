@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.AI;
 
 public class NotesRenderer : MonoBehaviour
 {
@@ -19,6 +18,7 @@ public class NotesRenderer : MonoBehaviour
     public float currentTime = 0f;
     private Mesh noteMesh;
     private float generateLength;
+    private float nearZ;
 
     private void Start()
     {
@@ -26,6 +26,9 @@ public class NotesRenderer : MonoBehaviour
 
         LaneCalculationResult r = LaneCalculationUtility.CalculateLane(vs);
         generateLength = r.length - vs.judgeLineLength;
+        nearZ = r.nearZ;
+
+        Debug.Log(r.length);
 
         passiveNoteQueueArray = new Queue<float>[gs.laneCount];
         activeNoteQueueArray = new Queue<float>[gs.laneCount];
@@ -41,7 +44,7 @@ public class NotesRenderer : MonoBehaviour
             passiveNoteQueueArray[i] = ntg.NoteTimes[i];
 
             Debug.Log("PassiveNoteQueueArrayの要素数：" + passiveNoteQueueArray[i].Count);
-        } 
+        }
     }
 
     private void Update()
@@ -89,6 +92,7 @@ public class NotesRenderer : MonoBehaviour
 
                 if (timeDiff < generateTime)
                 {
+                    Debug.Log(timeDiff);
                     activeNoteQueueArray[i].Enqueue(timing);
                     passiveNoteQueueArray[i].Dequeue();
                     //Debug.Log("Note added: " + timing);
@@ -105,10 +109,12 @@ public class NotesRenderer : MonoBehaviour
             {
                 float timing = activeNoteQueueArray[i].Peek();
                 float timeDiff = timing - currentTime;
+                float destroyTime = -vs.judgeLineLength / notesSpeed;
 
                 // 判定ラインからnearZに到達したノーツを削除
-                if (timeDiff < -vs.judgeLineLength / notesSpeed)
+                if (timeDiff < destroyTime)
                 {
+                    Debug.Log(timeDiff);
                     activeNoteQueueArray[i].Dequeue();
                     //Debug.Log("Note removed: " + timing);
                 }
@@ -127,7 +133,7 @@ public class NotesRenderer : MonoBehaviour
                 foreach (float timing in activeNoteQueueArray[i])
                 {
                     float timeDiff = timing - currentTime;
-                    float z = notesSpeed * timeDiff + vs.judgeLineLength;
+                    float z = notesSpeed * timeDiff + vs.judgeLineLength + nearZ;
                     float noteXPosition = -vs.laneWidth * 0.5f * (gs.laneCount - 1) + vs.laneWidth * i;
 
                     Vector3 position = new Vector3(noteXPosition, -vs.cameraHeight + 0.001f, z);
