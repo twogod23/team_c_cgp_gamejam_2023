@@ -8,53 +8,60 @@ public class NotesRenderer : MonoBehaviour
     [SerializeField] private GameSetting gs;
     [SerializeField] private NoteTimeGenerator ntg;
     [SerializeField] private float noteHeight = 0.25f;
-    [SerializeField] private float newTiming;
     [SerializeField] private float notesSpeed;
 
-    private Queue<float>[] passiveNoteQueueArray;
-    private Queue<float>[] activeNoteQueueArray;
-    private List<Matrix4x4> noteMatrices = new List<Matrix4x4>();
+    [SerializeField] private MonoBehaviour timeSourceObj;
+    private ITimeSource timeSource;
 
-    public float currentTime = 0f;
+    // ノーツレーンごとの情報をまとめるクラス
+    private class NotesLane
+    {
+        public Queue<float> passiveNoteQueue;
+        public Queue<float> activeNoteQueue;
+        public List<Matrix4x4> noteMatrices = new List<Matrix4x4>();
+    }
+
+    private NotesLane[] lanes;
+
+    public float currentTime;
     private Mesh noteMesh;
     private float generateLength;
     private float nearZ;
 
     private void Start()
     {
-        CreateNoteMesh();
-
-        LaneCalculationResult r = LaneCalculationUtility.CalculateLane(vs);
-        generateLength = r.length - vs.judgeLineLength;
-        nearZ = r.nearZ;
-
-        Debug.Log(r.length);
-
-        passiveNoteQueueArray = new Queue<float>[gs.laneCount];
-        activeNoteQueueArray = new Queue<float>[gs.laneCount];
-
-        for (int i = 0; i < gs.laneCount; i++)
-        {
-            passiveNoteQueueArray[i] = new Queue<float>();
-            activeNoteQueueArray[i] = new Queue<float>();
-        }
-
-        for (int i = 0; i < passiveNoteQueueArray.Length; i++)
-        {
-            passiveNoteQueueArray[i] = ntg.NoteTimes[i];
-
-            Debug.Log("PassiveNoteQueueArrayの要素数：" + passiveNoteQueueArray[i].Count);
-        }
+        Initialize();
     }
 
     private void Update()
     {
-        //currentTime = AudioSettings.dspTime;
-        currentTime += Time.deltaTime;
+        currentTime = timeSource.Now;
+        //currentTime = Time.time;
         ActivateUpcomingNotes();
         DeactivatePastNotes();
         UpdateNotesPosition();
         RenderNotes();
+    }
+
+    private void Initialize()
+    {
+        if (timeSourceObj != null) timeSource = timeSourceObj.GetComponent<ITimeSource>();
+
+        CreateNoteMesh();
+
+        // レーンの位置計算
+        LaneCalculationResult r = LaneCalculationUtility.CalculateLane(vs);
+        generateLength = r.length - vs.judgeLineLength;
+        nearZ = r.nearZ;
+
+        // ノーツレーンの初期化
+        lanes = new NotesLane[gs.laneCount];
+        for (int i = 0; i < gs.laneCount; i++)
+        {
+            lanes[i] = new NotesLane();
+            lanes[i].activeNoteQueue = new Queue<float>();
+            lanes[i].passiveNoteQueue = new Queue<float>(ntg.NoteTimes[i]);
+        }
     }
 
     private void CreateNoteMesh()
@@ -82,19 +89,18 @@ public class NotesRenderer : MonoBehaviour
 
     private void ActivateUpcomingNotes()
     {
-        for (int i = 0; i < passiveNoteQueueArray.Length; i++)
+        for (int i = 0; i < lanes.Length; i++)
         {
-            if (passiveNoteQueueArray[i].Count != 0)
+            if (lanes[i].passiveNoteQueue.Count != 0)
             {
-                float timing = passiveNoteQueueArray[i].Peek();
+                float timing = lanes[i].passiveNoteQueue.Peek();
                 float timeDiff = timing - currentTime;
                 float generateTime = generateLength / notesSpeed;
 
                 if (timeDiff < generateTime)
                 {
-                    Debug.Log(timeDiff);
-                    activeNoteQueueArray[i].Enqueue(timing);
-                    passiveNoteQueueArray[i].Dequeue();
+                    lanes[i].activeNoteQueue.Enqueue(timing);
+                    lanes[i].passiveNoteQueue.Dequeue();
                     //Debug.Log("Note added: " + timing);
                 }
             }
@@ -103,20 +109,18 @@ public class NotesRenderer : MonoBehaviour
 
     private void DeactivatePastNotes()
     {
-        for (int i = 0; i < activeNoteQueueArray.Length; i++)
+        for (int i = 0; i < lanes.Length; i++)
         {
-            if (activeNoteQueueArray[i].Count != 0)
+            if (lanes[i].activeNoteQueue.Count != 0)
             {
-                float timing = activeNoteQueueArray[i].Peek();
+                float timing = lanes[i].activeNoteQueue.Peek();
                 float timeDiff = timing - currentTime;
-                float destroyTime = -vs.judgeLineLength / notesSpeed;
+                float destroyTime = -vs.judgeLineLength / notesSpeed - 0.25f; // 少し余裕を持たせる
 
                 // 判定ラインからnearZに到達したノーツを削除
                 if (timeDiff < destroyTime)
                 {
-                    Debug.Log(timeDiff);
-                    activeNoteQueueArray[i].Dequeue();
-                    //Debug.Log("Note removed: " + timing);
+                    lanes[i].activeNoteQueue.Dequeue();
                 }
             }
         }
@@ -125,12 +129,12 @@ public class NotesRenderer : MonoBehaviour
     // すべてのノーツの位置を更新
     private void UpdateNotesPosition()
     {
-        noteMatrices.Clear();
-        for (int i = 0; i < activeNoteQueueArray.Length; i++)
+        for (int i = 0; i < lanes.Length; i++)
         {
-            if (activeNoteQueueArray[i].Count != 0)
+            lanes[i].noteMatrices.Clear();
+            if (lanes[i].activeNoteQueue.Count != 0)
             {
-                foreach (float timing in activeNoteQueueArray[i])
+                foreach (float timing in lanes[i].activeNoteQueue)
                 {
                     float timeDiff = timing - currentTime;
                     float z = notesSpeed * timeDiff + vs.judgeLineLength + nearZ;
@@ -139,7 +143,7 @@ public class NotesRenderer : MonoBehaviour
                     Vector3 position = new Vector3(noteXPosition, -vs.cameraHeight + 0.001f, z);
                     Quaternion rotation = Quaternion.Euler(90, 0, 0);
                     Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, Vector3.one);
-                    noteMatrices.Add(matrix);
+                    lanes[i].noteMatrices.Add(matrix);
                 }
             }
         }
@@ -148,10 +152,28 @@ public class NotesRenderer : MonoBehaviour
     // ノーツを描画
     private void RenderNotes()
     {
-        if (noteMatrices.Count > 0)
+        for (int i = 0; i < lanes.Length; i++)
         {
-            // 複数のノーツを一度に描画
-            Graphics.DrawMeshInstanced(noteMesh, 0, vs.noteMaterial, noteMatrices);
+            if (lanes[i].noteMatrices.Count > 0)
+            {
+                // 複数のノーツを一度に描画
+                Graphics.DrawMeshInstanced(noteMesh, 0, vs.noteMaterial, lanes[i].noteMatrices);
+            }
+        }
+    }
+
+    public void JudgedEventHandler(JudgeData judgeData)
+    {
+        int lane = judgeData.lane;
+        TimingEvaluation evaluation = judgeData.evaluation;
+
+        // 判定結果がNONE, IGNORE以外ならノーツを削除
+        if (evaluation != TimingEvaluation.NONE && evaluation != TimingEvaluation.IGNORE )
+        {
+            if (lanes[lane].activeNoteQueue.Count != 0)
+            {
+                lanes[lane].activeNoteQueue.Dequeue();
+            }
         }
     }
 }

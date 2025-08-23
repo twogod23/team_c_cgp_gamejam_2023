@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: FourLane
   m_EditorClassIdentifier: 
   laneCount: 4
+  perfectTimingWindow: 0.05
+  greatTimingWindow: 0.075
+  goodTimingWindow: 0.1
+  badTimingWindow: 0.15
+  missTimingWindow: 0.2

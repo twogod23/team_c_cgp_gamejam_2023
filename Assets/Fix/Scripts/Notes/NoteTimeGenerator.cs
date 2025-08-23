@@ -10,9 +10,9 @@ public class NoteTimeGenerator : MonoBehaviour
     private string songName = "kiminojuusei-easy";
 
     private Queue<float>[] noteTimes;
-    public Queue<float>[] NoteTimes => noteTimes;
+    public Queue<float>[] NoteTimes { get { return noteTimes; } private set { noteTimes = value; } }
 
-    private void Start()
+    private void Awake()
     {
         int arraySize = 4; // レーンの数
 
