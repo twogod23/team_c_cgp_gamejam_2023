@@ -17,6 +17,7 @@ public class VisualSetting : ScriptableObject
     public float judgeLineHeight = 1f;
 
     public Material laneMaterial;
+    public Material tappedLaneMaterial;
     public Material judgeLineMaterial;
     public Material noteMaterial;
 }

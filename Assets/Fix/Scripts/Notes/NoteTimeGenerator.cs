@@ -2,6 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum NoteType
+{
+    Tap,
+    Hold
+}
+
+public struct NoteData
+{
+    public float time;
+    public NoteType type;
+}
+
 /// <summary>
 /// ノーツが叩かれるタイミングを計算し、Queueに代入するクラス
 /// </summary>
@@ -27,7 +39,7 @@ public class NoteTimeGenerator : MonoBehaviour
 
         Load();
     }
-
+    
     private void Load()
     {
         // jsonファイルを参照

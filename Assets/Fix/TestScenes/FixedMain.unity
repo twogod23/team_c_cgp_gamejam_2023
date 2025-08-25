@@ -123,6 +123,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &633554423 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1043428160201933087, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+  m_PrefabInstance: {fileID: 3802784377156812476}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3410c6d36e5ce540ba1efc799a7a75b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &924357945
 GameObject:
   m_ObjectHideFlags: 0
@@ -447,6 +458,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 633554423}
+        m_TargetAssemblyTypeName: LanesRenderer, Assembly-CSharp
+        m_MethodName: InputEventHandler
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &1879813313
 Transform:
   m_ObjectHideFlags: 0
@@ -491,9 +514,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: afd8f172233dee943a7a616d503bf7fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  vs: {fileID: 11400000, guid: d333df1f3843d744582f550e28c6471a, type: 2}
-  gs: {fileID: 11400000, guid: 8c73a00def3491045bc5f6aae0ce1eed, type: 2}
-  ntg: {fileID: 1428917245}
+  visualSettings: {fileID: 11400000, guid: d333df1f3843d744582f550e28c6471a, type: 2}
+  gameSettings: {fileID: 11400000, guid: 8c73a00def3491045bc5f6aae0ce1eed, type: 2}
+  noteTimeGenerator: {fileID: 1428917245}
   noteHeight: 0.125
   notesSpeed: 15
   timeSourceObj: {fileID: 924357946}
@@ -525,9 +548,29 @@ PrefabInstance:
       propertyPath: vs
       value: 
       objectReference: {fileID: 11400000, guid: d333df1f3843d744582f550e28c6471a, type: 2}
+    - target: {fileID: 1043428160201933087, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+      propertyPath: visualSettings
+      value: 
+      objectReference: {fileID: 11400000, guid: d333df1f3843d744582f550e28c6471a, type: 2}
+    - target: {fileID: 1830766144457642573, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+      propertyPath: m_ClearFlags
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 1830766144457642573, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
       propertyPath: field of view
       value: 75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1830766144457642573, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+      propertyPath: m_BackGroundColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1830766144457642573, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+      propertyPath: m_BackGroundColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1830766144457642573, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
+      propertyPath: m_BackGroundColor.r
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4017656125588926319, guid: 6ab36c1476cd8634ebe4a008af4dbad5, type: 3}
       propertyPath: m_LocalPosition.x

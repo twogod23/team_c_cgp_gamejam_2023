@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
+#region Enums and Structs
 public enum TimingEvaluation
 {
     PERFECT,
@@ -25,28 +26,65 @@ public struct JudgeData
         this.evaluation = evaluation;
     }
 }
+#endregion
 
 public class TimingJudge : MonoBehaviour
 {
+    #region Serialized Fields
     [SerializeField] private MonoBehaviour timeSourceObj;
-    private ITimeSource timeSource;
     [SerializeField] private NoteTimeGenerator ntg;
     [SerializeField] private GameSetting gs;
     [SerializeField] private UnityEvent<JudgeData> onJudgedEvent = new UnityEvent<JudgeData>();
-    private Queue<float>[] noteTimes;
+    #endregion
 
+    #region Private Fields
+    private Queue<float>[] noteTimes;
+    private ITimeSource timeSource;
+    #endregion
+
+    #region Unity Lifecycle
     private void Start()
     {
-        if (timeSourceObj != null) timeSource = timeSourceObj.GetComponent<ITimeSource>();
+        InitializeTimeSource();
+        InitializeNoteTimeQueue();
+    }
 
+    private void Update()
+    {
+        DeleteIgnoredNotes();
+    }
+    #endregion
+
+    #region Initialization
+    /// <summary>
+    /// タイムソースの初期化
+    /// </summary>
+    private void InitializeTimeSource()
+    {
+        if (timeSourceObj != null)
+        {
+            timeSource = timeSourceObj.GetComponent<ITimeSource>();
+        }
+    }
+    
+    /// <summary>
+    /// ノートタイムキューの初期化
+    /// </summary>
+    private void InitializeNoteTimeQueue()
+    {
         noteTimes = new Queue<float>[gs.laneCount];
         for (int i = 0; i < gs.laneCount; i++)
         {
             noteTimes[i] = new Queue<float>(ntg.NoteTimes[i]);
         }
     }
+    #endregion
 
-    private void Update()
+    #region Note Management
+    /// <summary>
+    /// 無視されたノートを削除する
+    /// </summary>
+    private void DeleteIgnoredNotes()
     {
         for (int i = 0; i < gs.laneCount; i++)
         {
@@ -58,13 +96,19 @@ public class TimingJudge : MonoBehaviour
                 if (timeDiff > gs.missTimingWindow) // ミス判定の時間を過ぎたらキューから削除
                 {
                     onJudgedEvent.Invoke(new JudgeData(i, TimingEvaluation.IGNORE));
-                    //Debug.Log($"Lane {i}: IGNORE (Time: {noteTimes[i].Peek()}, Current: {currentTime}, Diff: {timeDiff})");
                     noteTimes[i].Dequeue();
                 }
             }
         }
     }
+    #endregion
 
+    #region Judging Methods
+    /// <summary>
+    /// ズレに対する評価を返す
+    /// </summary>
+    /// <param name="timeDiff">判定時間とのズレ</param>
+    /// <returns></returns>
     private TimingEvaluation EvaluateTiming(float timeDiff)
     {
         if (timeDiff <= gs.perfectTimingWindow)
@@ -81,6 +125,10 @@ public class TimingJudge : MonoBehaviour
             return TimingEvaluation.NONE;
     }
 
+    /// <summary>
+    /// 入力タイミングから判定を行う
+    /// </summary>
+    /// <param name="inputData"></param>
     public void InputEventHandler(InputData inputData)
     {
         int lane = inputData.lane;
@@ -91,11 +139,14 @@ public class TimingJudge : MonoBehaviour
             TimingEvaluation eval = EvaluateTiming(timeDiff);
 
             onJudgedEvent.Invoke(new JudgeData(lane, eval));
+
+            // テキトー押しを除外する
             if (eval != TimingEvaluation.NONE)
             {
                 noteTimes[lane].Dequeue();
             }
         }
     }
+    #endregion
 }
 
