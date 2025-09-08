@@ -20,4 +20,5 @@ public class VisualSetting : ScriptableObject
     public Material tappedLaneMaterial;
     public Material judgeLineMaterial;
     public Material noteMaterial;
+    public Sprite noteSprite;
 }

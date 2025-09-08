@@ -22,3 +22,4 @@ MonoBehaviour:
   tappedLaneMaterial: {fileID: 2100000, guid: ae70ddfab18146743ac3ba8b0e94c9cd, type: 2}
   judgeLineMaterial: {fileID: 2100000, guid: 12ab53268d6f66341b2e36315c23dc2a, type: 2}
   noteMaterial: {fileID: 2100000, guid: 9b4a429865758c74f84c98d45042d6ee, type: 2}
+  noteSprite: {fileID: 21300000, guid: d01dacfd831e68147a3f85adf73449f5, type: 3}

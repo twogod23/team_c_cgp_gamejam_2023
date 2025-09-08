@@ -571,23 +571,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab57a0c7085346347bb6eb59aed5a57c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  keyInput:
-    m_Name: Key Input
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: fdbf7f2e-f437-4d4d-8a6c-0ad921b88087
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: e1e356b9-7813-4cc3-b1b2-3e6581c56046
-      m_Path: 
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Key Input
-      m_Flags: 0
-    m_Flags: 0
 --- !u!1 &2048965221
 GameObject:
   m_ObjectHideFlags: 0
@@ -800,7 +783,6 @@ MonoBehaviour:
   noteHeight: 0.125
   notesSpeed: 15
   timeSourceObj: {fileID: 924357946}
-  currentTime: 0
 --- !u!4 &2105217104
 Transform:
   m_ObjectHideFlags: 0

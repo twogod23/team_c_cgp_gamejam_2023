@@ -24,8 +24,10 @@ public class NotesRenderer : MonoBehaviour
     [Header("Time Source")]
     [SerializeField] private MonoBehaviour timeSourceObj;
     #endregion
+    
     #region Private Fields
     private ITimeSource timeSource;
+    private Material noteMaterial;
 
     /// <summary>
     /// ノーツレーンごとの情報をまとめるクラス
@@ -38,7 +40,8 @@ public class NotesRenderer : MonoBehaviour
     }
 
     private NotesLane[] lanes;
-    public float currentTime;
+    private float currentTime;
+    private float previousTime;
     private Mesh noteMesh;
     private float generateLength;
     private float nearZ;
@@ -60,6 +63,10 @@ public class NotesRenderer : MonoBehaviour
     {
         UpdateCurrentTime();
         ProcessNotes();
+    }
+
+    private void LateUpdate()
+    {
         RenderNotes();
     }
     #endregion
@@ -72,6 +79,7 @@ public class NotesRenderer : MonoBehaviour
     {
         InitializeTimeSource();
         CreateNoteMesh();
+        CreateNoteMaterial();
         CalculateLaneParameters();
         InitializeNoteLanes();
     }
@@ -120,25 +128,16 @@ public class NotesRenderer : MonoBehaviour
     /// </summary>
     private void CreateNoteMesh()
     {
-        noteMesh = new Mesh();
-
-        float noteWidth = visualSettings.laneWidth;
-
-        Vector3[] vertices = new Vector3[]
-        {
-            new Vector3(-noteWidth * 0.5f, -noteHeight, 0),
-            new Vector3(noteWidth * 0.5f, -noteHeight, 0),
-            new Vector3(-noteWidth * 0.5f, noteHeight, 0),
-            new Vector3(noteWidth * 0.5f, noteHeight, 0)
-        };
-
-        int[] triangles = { 0, 2, 1, 2, 3, 1 };
-        Vector2[] uvs = { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
-
-        noteMesh.vertices = vertices;
-        noteMesh.triangles = triangles;
-        noteMesh.uv = uvs;
+        // ノーツのメッシュをスプライトから生成
+        noteMesh = MeshGenerator.CreateQuadMesh(1,1, visualSettings.noteSprite);
+        
+        // ノーツの高さに合わせてスケーリング
         noteMesh.RecalculateNormals();
+    }
+    
+    private void CreateNoteMaterial()
+    {
+        noteMaterial = MeshGenerator.CreateMaterial(visualSettings.noteSprite);
     }
     #endregion
 
@@ -148,6 +147,7 @@ public class NotesRenderer : MonoBehaviour
     /// </summary>
     private void UpdateCurrentTime()
     {
+        previousTime = currentTime;
         // TimeSourceがあればそれを使用、なければTime.timeを使用
         currentTime = timeSource?.Now ?? Time.time;
     }
@@ -211,7 +211,7 @@ public class NotesRenderer : MonoBehaviour
     {
         for (int i = 0; i < lanes.Length; i++)
         {
-            UpdateLaneNotesPosition(i);
+            UpdateLaneNotesPositionWithInterpolation(i);
         }
     }
 
@@ -231,6 +231,25 @@ public class NotesRenderer : MonoBehaviour
             float z = notesSpeed * timeDiff + visualSettings.judgeLineLength + nearZ;
             float noteXPosition = CalculateNoteXPosition(laneIndex);
 
+            Vector3 position = new Vector3(noteXPosition, -visualSettings.cameraHeight + 0.001f, z);
+            Quaternion rotation = Quaternion.Euler(90, 0, 0);
+            Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, Vector3.one);
+            lanes[laneIndex].noteMatrices.Add(matrix);
+        }
+    }
+    
+    private void UpdateLaneNotesPositionWithInterpolation(int laneIndex)
+    {
+        // Time.deltaTimeで補間係数を計算
+        float renderTime = Mathf.Lerp(previousTime, currentTime, 1.0f);
+
+        // 指定されたレーンのノーツ位置を計算・描画
+        lanes[laneIndex].noteMatrices.Clear();
+        foreach (float timing in lanes[laneIndex].activeNoteQueue)
+        {
+            float timeDiff = timing - renderTime;
+            float z = notesSpeed * timeDiff + visualSettings.judgeLineLength + nearZ;
+            float noteXPosition = CalculateNoteXPosition(laneIndex);
             Vector3 position = new Vector3(noteXPosition, -visualSettings.cameraHeight + 0.001f, z);
             Quaternion rotation = Quaternion.Euler(90, 0, 0);
             Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, Vector3.one);
@@ -260,7 +279,7 @@ public class NotesRenderer : MonoBehaviour
         {
             if (lanes[i].noteMatrices.Count > 0)
             {
-                Graphics.DrawMeshInstanced(noteMesh, 0, visualSettings.noteMaterial, lanes[i].noteMatrices);
+                Graphics.DrawMeshInstanced(noteMesh, 0, noteMaterial, lanes[i].noteMatrices);
             }
         }
     }
